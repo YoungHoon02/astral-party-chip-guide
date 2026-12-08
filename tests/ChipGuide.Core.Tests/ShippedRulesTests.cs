@@ -95,12 +95,18 @@ public class ShippedRulesTests
         Assert.Equal(new[] { 'A' }, ChipAdvisor.Builds(Load.Rules, At("링링", "owned:마킹 스프레이"))!.Select(b => b.Letter));
 
     [Theory]
+    [InlineData("", "AB")]
+    [InlineData("owned:비타민 알약", "AB")]
+    [InlineData("owned:슈팅 스타", "A")]
+    [InlineData("owned:닌자 수리검", "B")]
+    public void 미미는_스타라이트와_표식_중_고른_쪽_빌드만_남는다(string when, string open) =>
+        Assert.Equal(open, string.Concat(ChipAdvisor.Builds(Load.Rules, At("미미", when))!.Select(b => b.Letter)));
+
+    [Theory]
     [InlineData("알라나", "", "ABC")]
     [InlineData("알라나", "owned:전기 코어", "AB")]
     [InlineData("알라나", "owned:커터칼", "AC")]
     [InlineData("알라나", "owned:커터칼,타겟 보드", "C")]
-    [InlineData("미미", "owned:슈팅 스타", "AB")]
-    [InlineData("미미", "owned:비타민 알약,닌자 수리검", "C")]
     public void 세_갈래_빌드는_키워드를_고를수록_좁혀진다(string hero, string when, string open) =>
         Assert.Equal(open, string.Concat(ChipAdvisor.Builds(Load.Rules, At(hero, when))!.Select(b => b.Letter)));
 
@@ -172,7 +178,18 @@ public class ShippedRulesTests
     [InlineData("린", "전기 코어", Grade.Purple, "", Verdict.Good)]
     [InlineData("타치바나 셰리", "쇼크 글러브", Grade.Purple, "", Verdict.Core)]
     [InlineData("코마치", "휴대용 선풍기", Grade.Blue, "", Verdict.Good)]
-    [InlineData("토노 한나", "한나 인형", Grade.Orange, "map:이변 도서관", Verdict.Good)]
+    [InlineData("토노 한나", "한나 인형", Grade.Purple, "map:이변 도서관", Verdict.Good)]
+    [InlineData("니카이도 히로", "아드레날린", Grade.Orange, "", Verdict.Core)]
+    [InlineData("니카이도 히로", "아드레날린", Grade.Orange, "ally:루루", Verdict.Avoid)]
+    [InlineData("니카이도 히로", "복싱 글러브", Grade.Blue, "", Verdict.Core)]
+    [InlineData("니카이도 히로", "숫돌", Grade.Purple, "", Verdict.Good)]
+    [InlineData("니카이도 히로", "에어백", Grade.Purple, "", Verdict.Good)]
+    [InlineData("니카이도 히로", "검과 방패 펜던트", Grade.Purple, "map:마법 학교", Verdict.Good)]
+    [InlineData("사쿠라바 에마", "회원 추천서", Grade.Blue, "", Verdict.Core)]
+    [InlineData("사쿠라바 에마", "스마트워치", Grade.Purple, "", Verdict.Good)]
+    [InlineData("사쿠라바 에마", "디저트 깃발", Grade.Orange, "map:마법 학교", Verdict.Good)]
+    [InlineData("사쿠라바 에마", "검과 방패 펜던트", Grade.Purple, "map:마법 학교", null)]
+    [InlineData("린", "디저트 깃발", Grade.Orange, "", Verdict.Good)]
     [InlineData("사이크스", "슈팅 스타", Grade.Orange, "map:유령 골목", Verdict.Core)]
     [InlineData("미미", "슈팅 스타", Grade.Orange, "map:유령 골목", Verdict.Good)]
     [InlineData("펭", "타겟 보드", Grade.Blue, "", Verdict.Good)]
@@ -183,11 +200,12 @@ public class ShippedRulesTests
     [InlineData("최고귀염뽀짝천사", "슈팅 스타", Grade.Purple, "map:마법 학교", Verdict.Avoid)]
     [InlineData("최고귀염뽀짝천사", "슈팅 스타", Grade.Orange, "map:유령 골목", Verdict.Avoid)]
     [InlineData("소우리", "완충 방패", Grade.Blue, "", Verdict.Core)]
-    [InlineData("소우리", "아드레날린", Grade.Orange, "", Verdict.Good)]
+    [InlineData("소우리", "아드레날린", Grade.Orange, "", Verdict.Avoid)]
+    [InlineData("소우리", "숫돌", Grade.Purple, "", Verdict.Avoid)]
     [InlineData("소우리", "완충 방패", Grade.Blue, "owned:숫돌", Verdict.Core)]
     [InlineData("소우리", "구급 상자", Grade.Blue, "owned:숫돌", Verdict.Good)]
     [InlineData("소우리", "아드레날린", Grade.Orange, "owned:완충 방패", Verdict.Avoid)]
-    [InlineData("소우리", "숫돌", Grade.Purple, "owned:아드레날린", Verdict.Good)]
+    [InlineData("소우리", "숫돌", Grade.Purple, "owned:아드레날린", Verdict.Avoid)]
     [InlineData("소우리", "추가 배터리", Grade.Purple, "owned:숫돌", Verdict.Core)]
     [InlineData("소우리", "복싱 글러브", Grade.Blue, "", Verdict.Core)]
     [InlineData("소우리", "우정 배지", Grade.Purple, "", Verdict.Avoid)]
@@ -221,11 +239,15 @@ public class ShippedRulesTests
     [InlineData("알라나", "전기 코어", Grade.Purple, "owned:커터칼,타겟 보드", Verdict.Avoid)]
     [InlineData("알라나", "닌자 수리검", Grade.Orange, "", Verdict.Good)]
     [InlineData("미미", "ATM기", Grade.Blue, "", Verdict.Core)]
-    [InlineData("미미", "닌자 수리검", Grade.Orange, "", Verdict.Core)]
+    [InlineData("미미", "비타민 알약", Grade.Purple, "", Verdict.Core)]
     [InlineData("미미", "완충 방패", Grade.Blue, "owned:ATM기", Verdict.Core)]
-    [InlineData("미미", "닌자 수리검", Grade.Orange, "owned:ATM기,비타민 알약", Verdict.Avoid)]
-    [InlineData("미미", "ATM기", Grade.Blue, "owned:비타민 알약,닌자 수리검", Verdict.Avoid)]
-    [InlineData("미미", "휴대용 선풍기", Grade.Purple, "owned:비타민 알약,닌자 수리검", Verdict.Core)]
+    [InlineData("미미", "스타 코인 해머", Grade.Orange, "", null)]
+    [InlineData("미미", "커터칼", Grade.Purple, "owned:비타민 알약", Verdict.Core)]
+    [InlineData("미미", "닌자 수리검", Grade.Orange, "", Verdict.Core)]
+    [InlineData("미미", "닌자 수리검", Grade.Orange, "owned:ATM기", Verdict.Avoid)]
+    [InlineData("미미", "ATM기", Grade.Blue, "owned:닌자 수리검", Verdict.Avoid)]
+    [InlineData("미미", "스타 코인 해머", Grade.Orange, "owned:슈팅 스타", Verdict.Good)]
+    [InlineData("미미", "비타민 알약", Grade.Purple, "owned:닌자 수리검", Verdict.Core)]
     public void 상황별_판정(string hero, string chip, Grade grade, string when, Verdict? expected)
     {
         var id = Names.Chip(chip)!.Single(i => Names.ChipGrades[i] == grade);

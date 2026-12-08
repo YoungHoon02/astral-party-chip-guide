@@ -9,7 +9,7 @@ public enum Role { Dealer, Support, Flex, Skill }
 
 public sealed record ChipOption(int RelicId, Grade Grade);
 
-public sealed record Situation(int HeroId, IReadOnlySet<int> OwnedRelics, IReadOnlySet<int> AllyHeroes, int MapId, IReadOnlySet<int> AllyRelics, Func<int, Keyword>? KeywordOf = null);
+public sealed record Situation(int HeroId, IReadOnlySet<int> OwnedRelics, IReadOnlySet<int> AllyHeroes, int MapId, IReadOnlySet<int> AllyRelics, Func<int, Keyword>? KeywordOf = null, int? Level = null, int? Round = null);
 
 public sealed record Note(Verdict Verdict, string Why);
 

@@ -45,6 +45,44 @@ public class RuleBookTests
     }
 
     [Fact]
+    public void 레벨과_라운드_조건을_읽는다()
+    {
+        const string json = """
+        {
+          "version": 1,
+          "rules": [
+            { "when": { "level": { "max": 1 } }, "chip": "아드레날린", "verdict": "core", "why": "초반" },
+            { "when": { "round": { "min": 5 } }, "chip": "커터칼", "verdict": "avoid", "why": "후반" }
+          ]
+        }
+        """;
+
+        Assert.Empty(RuleBook.Load(json, Names).Errors);
+        Assert.Equal(Verdict.Core, Judge(json, At(1) with { Level = 1 }, 100, Grade.Purple)!.Verdict);
+        Assert.Null(Judge(json, At(1) with { Level = 2 }, 100, Grade.Purple));
+        Assert.Null(Judge(json, At(1), 100, Grade.Purple));
+        Assert.Equal(Verdict.Avoid, Judge(json, At(1) with { Round = 5 }, 300, Grade.Purple)!.Verdict);
+        Assert.Null(Judge(json, At(1) with { Round = 4 }, 300, Grade.Purple));
+    }
+
+    [Theory]
+    [InlineData("""{ "min": 2, "max": 1 }""")]
+    [InlineData("""{ }""")]
+    [InlineData("""{ "max": -1 }""")]
+    [InlineData("""{ "max": "1" }""")]
+    [InlineData("""{ "upto": 1 }""")]
+    [InlineData("""[1, 2]""")]
+    public void 진행도_조건_형식이_틀리면_그_규칙을_뺀다(string bounds)
+    {
+        var json = $$"""{ "version": 1, "rules": [ { "when": { "level": {{bounds}} }, "chip": "아드레날린", "verdict": "core", "why": "x" } ] }""";
+
+        var load = RuleBook.Load(json, Names);
+
+        Assert.Contains(load.Errors, e => e.Contains("rules[0].when.level"));
+        Assert.Empty(load.Rules.Rules);
+    }
+
+    [Fact]
     public void 아군_보유_칩_조건을_읽는다()
     {
         const string json = """

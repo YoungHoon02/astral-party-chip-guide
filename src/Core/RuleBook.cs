@@ -299,6 +299,7 @@ public static class RuleBook
             }
             IReadOnlySet<int>? owned = null, ally = null, map = null, character = null, allyOwned = null;
             IReadOnlySet<Role>? roles = null;
+            Bounds? level = null, round = null;
             var kinds = 0;
             var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (var property in whenElement.EnumerateObject())
@@ -316,6 +317,13 @@ public static class RuleBook
                     roles = parsed;
                     continue;
                 }
+                if (property.Name is "level" or "round")
+                {
+                    if (ReadBounds(property.Value, conditionPath) is not { } bounds) return null;
+                    if (property.Name == "level") level = bounds;
+                    else round = bounds;
+                    continue;
+                }
                 Func<string, IReadOnlySet<int>?>? resolve = property.Name switch
                 {
                     "owned" or "allyOwned" => _names.Chip,
@@ -325,7 +333,7 @@ public static class RuleBook
                 };
                 if (resolve is null)
                 {
-                    Errors.Add($"{conditionPath}: owned, allyOwned, ally, map, character, role 중 하나여야 합니다");
+                    Errors.Add($"{conditionPath}: owned, allyOwned, ally, map, character, role, level, round 중 하나여야 합니다");
                     return null;
                 }
                 if (ReadNames(property.Value, conditionPath, resolve) is not { } ids) return null;
@@ -343,7 +351,33 @@ public static class RuleBook
                 Errors.Add($"{path}.when: 조건이 비어 있습니다");
                 return null;
             }
-            return (new Condition(owned, ally, map, character, roles, allyOwned), kinds);
+            return (new Condition(owned, ally, map, character, roles, allyOwned, level, round), kinds);
+        }
+
+        private Bounds? ReadBounds(JsonElement value, string path)
+        {
+            if (value.ValueKind != JsonValueKind.Object)
+            {
+                Errors.Add($"{path}: {{ \"min\": 숫자, \"max\": 숫자 }} 형태여야 합니다");
+                return null;
+            }
+            int? min = null, max = null;
+            foreach (var bound in value.EnumerateObject())
+            {
+                if (bound.Name is not ("min" or "max") || bound.Value.ValueKind != JsonValueKind.Number || !bound.Value.TryGetInt32(out var number) || number < 0)
+                {
+                    Errors.Add($"{path}.{bound.Name}: min, max에 0 이상의 정수만 쓸 수 있습니다");
+                    return null;
+                }
+                if (bound.Name == "min") min = number;
+                else max = number;
+            }
+            if (min is null && max is null || min > max)
+            {
+                Errors.Add($"{path}: min과 max 중 하나 이상이 필요하고 min은 max보다 클 수 없습니다");
+                return null;
+            }
+            return new Bounds(min, max);
         }
 
         private IReadOnlySet<Role>? ReadRoles(JsonElement list, string path)

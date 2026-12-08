@@ -37,7 +37,15 @@ internal static class GameState
             if (HeroId(player) is { } hero) allies.Add(hero);
             allyRelics.UnionWith(Ints(data.Call("GetRelicIds")));
         }
-        return new Situation(selfHero.Value, Ints(self.Call("GetRelicIds")), allies, room.Get<int>("MapId"), allyRelics, id => GameTables.ChipInfo(id).Keyword);
+        return new Situation(selfHero.Value, Ints(self.Call("GetRelicIds")), allies, room.Get<int>("MapId"), allyRelics, id => GameTables.ChipInfo(id).Keyword,
+            Optional(() => self.Get("Property")?.Field("level")?.Get<int>("Value")), Optional(() => room.Get<int>("Round")));
+    }
+
+    // 진행도는 일부 규칙에만 쓰여서, 읽지 못해도 나머지 판정은 그대로 보여 준다.
+    private static int? Optional(Func<int?> read)
+    {
+        try { return read(); }
+        catch (Exception) { return null; }
     }
 
     internal static string DescribePlayers()

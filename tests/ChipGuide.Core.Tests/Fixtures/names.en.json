@@ -90,10 +90,12 @@
     {"id": 50090, "name": "Perpetual Motion Machine", "base": "Perpetual Motion Machine", "grade": "orange", "keyword": 4},
     {"id": 50091, "name": "Electromagnetic Gun", "base": "Electromagnetic Gun", "grade": "orange", "keyword": 4},
     {"id": 50092, "name": "Magnifying Glass", "base": "Magnifying Glass", "grade": "purple", "keyword": 0},
-    {"id": 50093, "name": "Hanna Doll", "base": "Hanna Doll", "grade": "orange", "keyword": 0},
+    {"id": 50093, "name": "Hanna Doll", "base": "Hanna Doll", "grade": "purple", "keyword": 0},
     {"id": 50094, "name": "Gathering Basket", "base": "Gathering Basket", "grade": "blue", "keyword": 0},
     {"id": 50095, "name": "Fairy Wings", "base": "Fairy Wings", "grade": "purple", "keyword": 0},
-    {"id": 50096, "name": "Perfect Branch", "base": "Perfect Branch", "grade": "orange", "keyword": 0}
+    {"id": 50096, "name": "Perfect Branch", "base": "Perfect Branch", "grade": "orange", "keyword": 0},
+    {"id": 50102, "name": "Dessert Banner", "base": "Dessert Banner", "grade": "orange", "keyword": 0},
+    {"id": 50103, "name": "Sword and Shield Pendant", "base": "Sword and Shield Pendant", "grade": "purple", "keyword": 0}
   ],
   "heroes": [
     {"id": 101, "name": "Parunan"},
@@ -131,7 +133,9 @@
     {"id": 303, "name": "Jill Stingray"},
     {"id": 304, "name": "Dorothy Haze"},
     {"id": 305, "name": "Hanna Tono"},
-    {"id": 306, "name": "Sherry Tachibana"}
+    {"id": 306, "name": "Sherry Tachibana"},
+    {"id": 307, "name": "Hiro Nikaido"},
+    {"id": 308, "name": "Ema Sakuraba"}
   ],
   "maps": [
     {"id": 81003, "name": "Amusement Park"},
