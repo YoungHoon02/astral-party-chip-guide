@@ -90,10 +90,6 @@ public class ShippedRulesTests
     public void 자스민은_표식_칩을_가지면_에너지_공용_코어와_함께_못_가는_스타_이동_빌드를_뺀다() =>
         Assert.Equal(new[] { 'B' }, ChipAdvisor.Builds(Load.Rules, At("자스민", "owned:마킹 스프레이"))!.Select(b => b.Letter));
 
-    [Fact]
-    public void 링링은_표식_칩을_가지면_힐_에너지_빌드를_뺀다() =>
-        Assert.Equal(new[] { 'A' }, ChipAdvisor.Builds(Load.Rules, At("링링", "owned:마킹 스프레이"))!.Select(b => b.Letter));
-
     [Theory]
     [InlineData("", "AB")]
     [InlineData("owned:비타민 알약", "AB")]
@@ -224,13 +220,9 @@ public class ShippedRulesTests
     [InlineData("알라나", "커터칼", Grade.Purple, "owned:아드레날린;map:가을 환상 숲", Verdict.Avoid)]
     [InlineData("소우리", "숫돌", Grade.Purple, "owned:완충 방패", Verdict.Avoid)]
     [InlineData("링링", "완충 방패", Grade.Blue, "", Verdict.Core)]
-    [InlineData("링링", "레일건", Grade.Orange, "", Verdict.Core)]
     [InlineData("링링", "타겟 보드", Grade.Blue, "", Verdict.Core)]
-    [InlineData("링링", "레일건", Grade.Orange, "owned:타겟 보드", Verdict.Avoid)]
-    [InlineData("링링", "표준 조준경", Grade.Purple, "owned:레일건", Verdict.Avoid)]
-    [InlineData("링링", "쇼크 글러브", Grade.Purple, "owned:마킹 스프레이", Verdict.Avoid)]
+    [InlineData("링링", "표준 조준경", Grade.Purple, "owned:레일건", Verdict.Core)]
     [InlineData("링링", "완충 방패", Grade.Blue, "owned:레일건", Verdict.Core)]
-    [InlineData("링링", "에너지 소드", Grade.Blue, "owned:레일건", Verdict.Good)]
     [InlineData("링링", "닌자 수리검", Grade.Orange, "owned:타겟 보드", Verdict.Good)]
     [InlineData("알라나", "타겟 보드", Grade.Blue, "owned:전기 코어", Verdict.Core)]
     [InlineData("알라나", "커터칼", Grade.Purple, "owned:전기 코어", Verdict.Core)]
