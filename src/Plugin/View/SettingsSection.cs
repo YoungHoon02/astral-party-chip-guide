@@ -14,8 +14,8 @@ internal static class SettingsSection
     private static readonly BuildLayout[] Layouts = { BuildLayout.가로, BuildLayout.세로 };
     private static readonly string[] Switch = { "켜기", "끄기" };
 
-    private static RuntimeObject? _view, _section, _layoutCombo, _panelCombo;
-    private static int _shownLayout, _shownPanel;
+    private static RuntimeObject? _view, _section, _layoutCombo, _reasonCombo;
+    private static int _shownLayout, _shownReason;
     private static float _nextScan;
 
     internal static void Tick()
@@ -42,7 +42,7 @@ internal static class SettingsSection
         _section = null;
         _view = null;
         _layoutCombo = null;
-        _panelCombo = null;
+        _reasonCombo = null;
     }
 
     private static void Scan(RuntimeObject root)
@@ -71,8 +71,8 @@ internal static class SettingsSection
 
         _shownLayout = LayoutIndex();
         _layoutCombo = AddCombo(AddRow(section, "빌드 바리에이션 표시", 0), Layouts.Select(layout => layout.ToString()), _shownLayout);
-        _shownPanel = PanelIndex();
-        _panelCombo = AddCombo(AddRow(section, "빌드 설명 표시", 1), Switch, _shownPanel);
+        _shownReason = ReasonIndex();
+        _reasonCombo = AddCombo(AddRow(section, "판정 이유 표시", 1), Switch, _shownReason);
 
         // 배경은 묶음 높이에 연동돼 있어, 묶음 높이를 먼저 바꿔야 배경 높이가 그대로 남는다.
         var contentBottom = RowY(1) + ItemHeight;
@@ -145,7 +145,7 @@ internal static class SettingsSection
     private static void Sync()
     {
         _shownLayout = SyncCombo(_layoutCombo!, _shownLayout, LayoutIndex(), Layouts.Length, i => Plugin.BuildLayout.Value = Layouts[i]);
-        _shownPanel = SyncCombo(_panelCombo!, _shownPanel, PanelIndex(), Switch.Length, i => Plugin.BuildPanel.Value = i == 0);
+        _shownReason = SyncCombo(_reasonCombo!, _shownReason, ReasonIndex(), Switch.Length, i => Plugin.ReasonTooltip.Value = i == 0);
     }
 
     private static int SyncCombo(RuntimeObject combo, int shown, int current, int count, Action<int> select)
@@ -163,7 +163,7 @@ internal static class SettingsSection
 
     private static int LayoutIndex() => Math.Max(0, Array.IndexOf(Layouts, Plugin.BuildLayout.Value));
 
-    private static int PanelIndex() => Plugin.BuildPanel.Value ? 0 : 1;
+    private static int ReasonIndex() => Plugin.ReasonTooltip.Value ? 0 : 1;
 
     private static void PlayCutIn(RuntimeObject? part)
     {

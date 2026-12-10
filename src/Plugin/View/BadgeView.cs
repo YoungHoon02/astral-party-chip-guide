@@ -72,7 +72,7 @@ internal static class BadgeView
         var card = _cards.FirstOrDefault(c => Selected(c.Item));
         CoreStrip.Update(root, card?.Name);
         KeywordPanel.Preview(card?.Keyword ?? Keyword.None, card?.WouldLock ?? NoKeywords, card?.Role.Added ?? RoleWeights.Zero);
-        if (card == null)
+        if (card == null || !Plugin.ReasonTooltip.Value)
         {
             HideTooltip();
             return;

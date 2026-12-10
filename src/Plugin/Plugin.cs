@@ -24,6 +24,7 @@ public sealed class Plugin : BasePlugin
     internal static ConfigEntry<bool> ShowRoleWeights { get; private set; } = null!;
     internal static ConfigEntry<bool> CoreStrip { get; private set; } = null!;
     internal static ConfigEntry<bool> BuildPanel { get; private set; } = null!;
+    internal static ConfigEntry<bool> ReasonTooltip { get; private set; } = null!;
     internal static ConfigEntry<View.BuildLayout> BuildLayout { get; private set; } = null!;
     internal static ConfigEntry<bool> Diagnostics { get; private set; } = null!;
 
@@ -37,7 +38,8 @@ public sealed class Plugin : BasePlugin
         KeywordPanel = Config.Bind("일반", "키워드 패널", true, "칩 선택 창 제목 띠 위에 키워드 4종의 보유·막힘 상태를 한 줄로 보여 줍니다.");
         ShowRoleWeights = Config.Bind("일반", "역할군 가중치", true, "칩 아이콘 왼쪽 위에 칩의 역할군과 추가 가중치를, 키워드 패널에 내 캐릭터의 현재 역할군 가중치를 보여 줍니다.");
         CoreStrip = Config.Bind("일반", "코어 칩 줄", true, "확인 버튼 아래에 내 캐릭터의 코어 칩 아이콘을 보여 줍니다. 가진 칩은 컬러, 아직 없는 칩은 회색입니다.");
-        BuildPanel = Config.Bind("일반", "빌드 설명", true, "칩 선택 창 제목 바로 오른쪽에 이 캐릭터의 빌드 A·B·C 설명을 보여 줍니다. 빌드를 고르면 고른 빌드만 남습니다. 게임 설정 창 키 설정 화면 아래의 칩 가이드 묶음에서도 끌 수 있습니다.");
+        BuildPanel = Config.Bind("일반", "빌드 설명", true, "칩 선택 창 제목 바로 오른쪽에 이 캐릭터의 빌드 A·B·C 설명을 보여 줍니다. 빌드를 고르면 고른 빌드만 남습니다.");
+        ReasonTooltip = Config.Bind("일반", "판정 이유", true, "칩을 클릭해 선택하면 칩 설명 아래에 판정 이유를 보여 줍니다. 게임 설정 창 키 설정 화면 아래의 칩 가이드 묶음에서도 끌 수 있습니다.");
         BuildLayout = Config.Bind("일반", "빌드 설명 배치", View.BuildLayout.가로, "가로: 한 줄에 나란히 놓고, 자리가 모자라면 줄을 바꿉니다. 세로: 빌드마다 한 줄씩 쌓습니다. 게임 설정 창 키 설정 화면 아래의 칩 가이드 묶음에서도 바꿀 수 있습니다.");
         Diagnostics = Config.Bind("진단", "상세 로그", false, "칩 선택 창이 열릴 때 읽은 값을 로그에 남깁니다.");
         ConfigEntry<bool> checkRelease = Config.Bind("업데이트", "새 버전 확인", true,
