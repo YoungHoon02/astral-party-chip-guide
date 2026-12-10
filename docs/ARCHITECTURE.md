@@ -11,7 +11,7 @@ EventSystem.Update Postfix (프레임당 1회)
  └ ChipAdvisor         (순수 C#) 상황 + 선택지 + 규칙 → 칩별 판정과 이유
  └ BadgeView           칩 카드에 배지, 선택한 칩의 이유 툴팁
  └ KeywordPanel        제목 띠 위 키워드·역할군 가중치 패널
- └ BuildPanel          제목 띠 오른쪽 빌드 A·B·C 설명
+ └ BuildPanel          제목 글자 바로 오른쪽 빌드 A·B·C 설명
  └ CoreStrip           확인 버튼 아래 코어 칩 아이콘 줄
 
 RuleBook      rules.json 로드·검증, 파일이 바뀌면 다시 읽음
@@ -34,11 +34,21 @@ TemplateTool  게임 데이터가 준비되면 칩·캐릭터·맵 테이블을 
 | NameTable | 이름 ↔ ID 변환. 지금 게임의 `names.json`에 없는 이름은 동봉한 한국어 참조표 `rules/names.ko.json`(배포 시 `names.ko.json`)에서 같은 ID로 찾음 | `src/Core/NameTable.cs` |
 | BadgeView | 배지·툴팁 표시와 제거, 선택한 칩 판정 | `src/Plugin/View/BadgeView.cs` |
 | KeywordPanel / CoreStrip | 키워드·가중치 패널, 코어 칩 아이콘 줄 | `src/Plugin/View/KeywordPanel.cs`, `CoreStrip.cs` |
-| BuildPanel / BuildTag / TitleBand | 제목 띠 오른쪽에 열린 빌드의 글자 블럭과 설명 표시. 띠를 못 찾으면 그리지 않음. 글자 블럭(A·B·C 고정 색)은 배지 아래와 코어 칩 줄에서도 같이 씀. 제목 띠 찾기는 키워드 패널과 함께 씀 | `src/Plugin/View/BuildPanel.cs`, `BuildTag.cs`, `TitleBand.cs` |
+| BuildPanel / BuildTag / TitleBand | 제목 띠 안, 창 제목 글자 바로 오른쪽에 열린 빌드의 글자 블럭과 설명 표시(세로: 빌드당 한 줄, 가로: 한 줄). 오른쪽 끝에 붙이던 방식은 화면 오른쪽 표정·채팅 버튼에 가려서 바꿈. 제목을 못 찾거나 자리가 모자라면 버튼 왼쪽 끝에 맞춤. 띠를 못 찾으면 그리지 않음. 글자 블럭(A·B·C 고정 색)은 배지 아래와 코어 칩 줄에서도 같이 씀. 제목 띠 찾기는 키워드 패널과 함께 씀 | `src/Plugin/View/BuildPanel.cs`, `BuildTag.cs`, `TitleBand.cs` |
 | ReleaseCheck / Updater | 게임 시작 때 게임 밖 새 버전 확인 프로그램 실행 (아래 "릴리스 알림") | `src/Plugin/ReleaseCheck.cs`, `src/Updater/` |
+| SettingsSection | 게임 설정 창 키 설정 화면 아래에 `칩 가이드` 묶음(빌드 바리에이션 표시 가로·세로, 빌드 설명 표시 켜기·끄기)을 붙이고 설정 값과 맞춤. 아래 "설정 창 묶음" | `src/Plugin/View/SettingsSection.cs` |
 | Guide | 위 요소를 묶는 틱 루프. 칩 창 탐색 0.2초, 규칙 파일 변경 확인 2초 간격 | `src/Plugin/Guide.cs` |
 
 `src/Core`는 게임 DLL을 참조하지 않으므로 `tests/ChipGuide.Core.Tests`에서 단위 테스트합니다. `src/Plugin`은 게임과 닿는 부분만 담습니다. 각 기능은 `Feature`로 감싸 예외가 나면 그 기능만 끄고 로그를 한 번 남깁니다.
+
+## 설정 창 묶음
+
+게임 설정 창 `키 설정` 화면의 스크롤(`SettingWindow.contentPane.com_Button.bindingView`)에는 게임 묶음 밑에 모드들이 각자 묶음을 붙입니다(배속 모드의 `배속`, 칩 가이드의 `칩 가이드`). 번호나 이름을 맞추지 않고 서로 밀어내지 않도록 모두 같은 규칙을 씁니다.
+
+- 처음 붙일 때 묶음을 스크롤 맨 아래(아주 큰 y)에 둡니다.
+- 스캔마다 **지금 자기보다 위에 있는 묶음**(y가 더 작거나, 같으면 자식 순번이 앞선 것) 중 가장 아래 것의 밑으로 옮깁니다. 자기 아래 묶음은 보지 않습니다.
+- 그래서 먼저 붙은 묶음이 위에 남고, 게임 묶음 크기가 바뀌면 아래 묶음들이 차례로 따라 내려갑니다.
+- 늘 맨 아래 묶음 밑으로 가는 모드(배속 1.2.1 이하 등 규칙을 모르는 모드)가 있어도, 그 묶음이 칩 가이드 밑으로 간 뒤에는 칩 가이드가 그것을 보지 않으므로 서로 쫓지 않고 멈춥니다.
 
 ## 지켜야 할 제약
 

@@ -4,27 +4,36 @@ using UnityEngine;
 
 namespace ChipGuide.Plugin.View;
 
+internal enum BuildLayout
+{
+    세로,
+    가로,
+}
+
 internal static class BuildPanel
 {
-    // 제목이 띠 가운데 정렬이라, 오른쪽 끝에서 이 폭 안에 두면 제목 글자와 겹치지 않는다.
-    private const float MaxWidthRatio = 0.3f;
+    private const int AlignCenter = 1, AlignRight = 2;
     private static readonly string[] SideButtons = { "btn_OpenExpr", "btn_OpenChat", "btn_MapTool", "btn_MapChat" };
+    private static readonly string[] BandTexts = { "txt_Probability", "txt_HasSelectSystem" };
 
     private static RuntimeObject? _panel;
 
     internal static bool Alive => GameUi.Alive(_panel);
 
-    // 빌드 설명은 띠 안쪽 오른쪽이라는 자리에 뜻이 있고 같은 정보가 글자 블럭으로도 보여, 띠를 못 찾으면 물러날 자리 없이 그리지 않는다.
-    internal static void Show(RuntimeObject container, IReadOnlyList<BuildLine>? builds, int textSize)
+    // 같은 정보가 배지 아래 글자 블럭으로도 보여, 기준을 못 찾으면 엉뚱한 자리에 두느니 그리지 않는다.
+    internal static void Show(RuntimeObject container, IReadOnlyList<BuildLine>? builds, int textSize, BuildLayout layout)
     {
         RuntimeObject? panel = null;
         try
         {
             Clear();
             if (builds == null || builds.Count == 0) return;
-            if (TitleBand.Find(container) is not { } band)
+            var band = TitleBand.Find(container);
+            var title = Title(container, band);
+            // 확률 글자가 숨은 창(칩 상점 선택으로 추정)에서는 띠를 못 찾으므로 제목 글자 높이를 대신 쓴다.
+            if ((band ?? (title is { } t ? (t.Top, t.Bottom) : null)) is not { } row)
             {
-                if (Plugin.Diagnostics.Value) Plugin.Logger.LogInfo("[진단] 제목 띠를 찾지 못해 빌드 설명을 그리지 않습니다");
+                Plugin.Logger.LogInfo("제목 띠와 창 제목을 찾지 못해 빌드 설명을 그리지 않습니다");
                 return;
             }
             panel = RuntimeObject.New(GameUi.Require("FairyGUI", "GComponent"));
@@ -38,8 +47,12 @@ internal static class BuildPanel
             }
             var lineHeight = labels.Max(label => label.Get<float>("height"));
             var tagGap = textSize * 0.3f;
-            var lineGap = textSize * 0.2f;
-            var maxWidth = container.Get<float>("width") * MaxWidthRatio;
+            var lineGap = textSize * 0.15f;
+            var padding = textSize * KeywordPanel.PaddingRatio;
+            var right = RightLimit(container, row.Top, row.Bottom) - padding;
+            var titleRight = title?.Right ?? 0f;
+            var left = titleRight + textSize;
+            var maxWidth = layout == BuildLayout.세로 ? 0f : right - left;
             float x = 0f, y = 0f, width = 0f;
             for (var i = 0; i < builds.Count; i++)
             {
@@ -60,9 +73,12 @@ internal static class BuildPanel
             }
             var height = y + lineHeight;
             panel.Call("SetSize", width, height);
-            panel.Call("SetXY", RightLimit(container, band.Top, band.Bottom) - textSize * KeywordPanel.PaddingRatio - width, (band.Top + band.Bottom - height) / 2);
+            var panelX = titleRight > 0f && left + width <= right ? left : right - width;
+            panel.Call("SetXY", panelX, (row.Top + row.Bottom - height) / 2);
             container.Call("AddChild", panel);
             _panel = panel;
+            if (Plugin.Diagnostics.Value)
+                Plugin.Logger.LogInfo($"[진단] 빌드 설명 배치={layout} 띠={(band == null ? "못 찾음" : "찾음")} 제목 오른쪽={titleRight} 오른쪽 한계={right} x={panelX} 폭={width} 높이={height}");
         }
         catch (Exception ex)
         {
@@ -75,6 +91,46 @@ internal static class BuildPanel
     {
         try { GameUi.Dispose(_panel); }
         finally { _panel = null; }
+    }
+
+    // 창 제목은 이름 없는 자식이라 창 가운데를 지나는 글자 칸으로 찾고, 칸이 글자보다 넓을 수 있어 정렬로 실제 글자 끝을 구한다.
+    private static (float Right, float Top, float Bottom)? Title(RuntimeObject container, (float Top, float Bottom)? band)
+    {
+        try
+        {
+            var skip = BandTexts.Select(container.Field).OfType<RuntimeObject>().Select(field => field.Pointer).ToHashSet();
+            var center = container.Get<float>("width") / 2;
+            var top = band?.Top ?? float.MinValue;
+            var bottom = band?.Bottom ?? container.Get<float>("height") * 0.3f;
+            (float Right, float Top, float Bottom)? found = null;
+            var count = container.Get<int>("numChildren");
+            for (var i = 0; i < count; i++)
+            {
+                var child = container.Call("GetChildAt", i);
+                if (child == null || skip.Contains(child.Pointer) || !child.Get<bool>("visible") || !child.TypeName.Contains("TextField")) continue;
+                if (string.IsNullOrWhiteSpace(child.Get("text")?.String())) continue;
+                var x = child.Get<float>("x");
+                var y = child.Get<float>("y");
+                var w = child.Get<float>("width");
+                var h = child.Get<float>("height");
+                if (x > center || x + w < center || y + h / 2 < top || y + h / 2 > bottom) continue;
+                if (found != null && y >= found.Value.Top) continue;
+                var spare = Math.Max(0f, w - child.Get<float>("textWidth"));
+                var right = child.Get<int>("align") switch
+                {
+                    AlignCenter => x + w - spare / 2,
+                    AlignRight => x + w,
+                    _ => x + w - spare,
+                };
+                found = (right, y, y + h);
+            }
+            return found;
+        }
+        catch (Exception ex)
+        {
+            if (Plugin.Diagnostics.Value) Plugin.Logger.LogInfo($"[진단] 창 제목 위치를 읽지 못했습니다: {ex.Message}");
+            return null;
+        }
     }
 
     // 게임의 표정·채팅 버튼 줄이 칩 선택 창 위에 떠서 띠 오른쪽 끝을 덮으므로, 띠와 겹치는 버튼의 왼쪽에서 멈춘다.

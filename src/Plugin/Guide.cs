@@ -12,6 +12,7 @@ internal static class Guide
 
     private static readonly Feature Template = new("템플릿 생성");
     private static readonly Feature Badges = new("칩 가이드", BadgeView.Clear);
+    private static readonly Feature Settings = new("설정 창 묶음", SettingsSection.Detach);
     private static RuleFiles _files = null!;
     private static RuleSource _rules = null!;
     private static float _nextScan, _nextFileCheck, _nextNamesTry;
@@ -38,7 +39,10 @@ internal static class Guide
     {
         Template.Run(TickTemplate);
         Badges.Run(TickBadges);
+        Settings.Run(SettingsSection.Tick);
     }
+
+    internal static void Refresh() => _signature = "";
 
     // 게임 업데이트·언어 변경을 따라가도록 세션마다 게임 데이터가 준비되면 한 번 자동으로 맞춘다.
     private static void TickTemplate()

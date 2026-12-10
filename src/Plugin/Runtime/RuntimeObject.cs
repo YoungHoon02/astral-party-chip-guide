@@ -21,6 +21,8 @@ internal sealed unsafe class RuntimeObject
 
     internal static IntPtr FindClass(string ns, string name) => Meta.Class(ns, name);
 
+    internal static RuntimeObject? FromPointer(IntPtr pointer) => Of(pointer);
+
     // 값 형식 필드(열거형 등)는 박싱된 객체로 돌려받는다.
     internal static RuntimeObject? StaticField(IntPtr klass, string name) =>
         Of(IL2CPP.il2cpp_field_get_value_object(Meta.Field(klass, name), IntPtr.Zero));

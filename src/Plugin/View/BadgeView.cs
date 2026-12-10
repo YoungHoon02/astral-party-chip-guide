@@ -58,7 +58,7 @@ internal static class BadgeView
             var iconClass = IconClass(cards[0].Item);
             KeywordPanel.Show(container, keywords, weights, panelText, iconClass);
             CoreStrip.Show(container, core, panelText, iconClass);
-            BuildPanel.Show(container, builds, panelText);
+            BuildPanel.Show(container, builds, panelText, Plugin.BuildLayout.Value);
         }
     }
 
