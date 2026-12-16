@@ -1,0 +1,36 @@
+name: 제안
+description: 새 기능, 표시 방식 개선, 빌드(A·B·C) 구성 변경 등 아이디어
+title: "[제안] "
+labels: ["제안"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: 분야
+      options:
+        - 추천 / 빌드 구성
+        - 화면 표시 (배지, 키워드 패널, 코어 칩 줄, 빌드 설명 등)
+        - 설정
+        - 문서
+        - 기타
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 어떤 점이 불편하거나 아쉬운가요?
+      placeholder: 칩 선택 창에서 ~할 때 ~를 알기 어렵습니다.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 제안 내용
+      description: 원하는 모습을 구체적으로 적어 주세요. 그림이나 캡처가 있으면 더 좋습니다.
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: 참고 자료 (선택)
+      description: 공략 글 링크, 다른 모드 예시 등

@@ -1,0 +1,88 @@
+name: 판정 정정
+description: 배지(★ 코어 / ○ 무난 / × 보류)나 판정 이유가 틀렸거나, 빠진 조합이 있을 때
+title: "[판정 정정] 캐릭터 - 칩"
+labels: ["판정 정정"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        판정의 근거와 순서는 [추천 로직 문서](https://github.com/YoungHoon02/astral-party-chip-guide/blob/main/docs/RECOMMENDATION.md)에 있습니다. 먼저 훑어보시면 왜 그렇게 나왔는지 바로 보일 수도 있습니다.
+  - type: input
+    id: version
+    attributes:
+      label: 모드 버전
+      description: 릴리스 ZIP 이름이나 새 버전 알림 창에서 확인할 수 있습니다.
+      placeholder: v0.6.1
+    validations:
+      required: true
+  - type: input
+    id: character
+    attributes:
+      label: 내 캐릭터
+      placeholder: 자스민
+    validations:
+      required: true
+  - type: input
+    id: chip
+    attributes:
+      label: 문제가 된 칩
+      description: 등급(색)도 함께 적어 주세요.
+      placeholder: 표준 조준경 (보라)
+    validations:
+      required: true
+  - type: dropdown
+    id: current
+    attributes:
+      label: 지금 나온 판정
+      options:
+        - ★ 코어
+        - ○ 무난
+        - × 보류
+        - 배지 없음 (판정 규칙 없음)
+        - ※ 키워드 고정 경고
+        - 빌드 설명 / 빌드 글자(A·B·C)
+    validations:
+      required: true
+  - type: dropdown
+    id: expected
+    attributes:
+      label: 맞다고 생각하는 판정
+      options:
+        - ★ 코어
+        - ○ 무난
+        - ○ 무난 + 주의
+        - × 보류
+        - 판정 이유 문구만 고치면 됨
+        - 기타 (아래에 설명)
+    validations:
+      required: true
+  - type: textarea
+    id: situation
+    attributes:
+      label: 상황
+      description: 판정은 아군, 맵, 이미 가진 칩을 보고 바뀝니다. 아는 만큼 적어 주세요.
+      value: |
+        - 맵:
+        - 아군:
+        - 이미 가진 칩:
+        - 라운드 / 레벨:
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: 그렇게 생각하는 이유
+      description: 칩·스킬 효과, 실제 플레이 경험, 참고한 공략 글 링크 등
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: 칩 선택 창 캡처
+      description: 칩을 클릭해 판정 이유가 보이는 상태로 찍어 주시면 가장 빠릅니다. 이미지를 끌어다 놓으세요.
+  - type: textarea
+    id: log
+    attributes:
+      label: 로그 (선택)
+      description: 설정 `진단 > 상세 로그`를 켠 뒤 칩 창을 연 다음, `BepInEx\LogOutput.log`에서 `AstralPartyChipGuide`가 들어간 줄을 붙여 주세요.
+      render: text
