@@ -94,6 +94,11 @@
     {"id": 50094, "name": "Gathering Basket", "base": "Gathering Basket", "grade": "blue", "keyword": 0},
     {"id": 50095, "name": "Fairy Wings", "base": "Fairy Wings", "grade": "purple", "keyword": 0},
     {"id": 50096, "name": "Perfect Branch", "base": "Perfect Branch", "grade": "orange", "keyword": 0},
+    {"id": 50097, "name": "Unknown Form", "base": "Unknown Form", "grade": "blue", "keyword": 0},
+    {"id": 50098, "name": "Magic Broom", "base": "Magic Broom", "grade": "orange", "keyword": 0},
+    {"id": 50099, "name": "White Bird", "base": "White Bird", "grade": "orange", "keyword": 0},
+    {"id": 50100, "name": "The Ceremonial Sword", "base": "The Ceremonial Sword", "grade": "orange", "keyword": 0},
+    {"id": 50101, "name": "Floral Hair Ornament", "base": "Floral Hair Ornament", "grade": "orange", "keyword": 0},
     {"id": 50102, "name": "Dessert Banner", "base": "Dessert Banner", "grade": "orange", "keyword": 0},
     {"id": 50103, "name": "Sword and Shield Pendant", "base": "Sword and Shield Pendant", "grade": "purple", "keyword": 0}
   ],

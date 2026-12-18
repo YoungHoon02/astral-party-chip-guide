@@ -94,6 +94,11 @@
     {"id": 50094, "name": "채집 바구니", "base": "채집 바구니", "grade": "blue"},
     {"id": 50095, "name": "요정의 날개", "base": "요정의 날개", "grade": "purple"},
     {"id": 50096, "name": "완벽한 나뭇가지", "base": "완벽한 나뭇가지", "grade": "orange"},
+    {"id": 50097, "name": "미지의 형태", "base": "미지의 형태", "grade": "blue"},
+    {"id": 50098, "name": "마법 빗자루", "base": "마법 빗자루", "grade": "orange"},
+    {"id": 50099, "name": "하얀 새", "base": "하얀 새", "grade": "orange"},
+    {"id": 50100, "name": "의례검", "base": "의례검", "grade": "orange"},
+    {"id": 50101, "name": "꽃 머리핀", "base": "꽃 머리핀", "grade": "orange"},
     {"id": 50102, "name": "디저트 깃발", "base": "디저트 깃발", "grade": "orange"},
     {"id": 50103, "name": "검과 방패 펜던트", "base": "검과 방패 펜던트", "grade": "purple"}
   ],
