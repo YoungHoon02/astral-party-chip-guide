@@ -1,5 +1,5 @@
 using System.Text;
-using ChipGuide.Updater;
+using AstralParty.Updater;
 
 namespace ChipGuide.Core.Tests;
 
@@ -10,12 +10,12 @@ public class ReleaseIndexTests
     private static byte[] Index(string version, string? url = null, int schema = 1, string? sha = null, long size = 1) =>
         Encoding.UTF8.GetBytes(
             $"{{\"schemaVersion\":{schema},\"version\":\"{version}\",\"downloadUrl\":\""
-            + (url ?? $"https://github.com/{ReleaseIndex.Repository}/releases/download/v{version}/AstralPartyChipGuide-v{version}.zip")
+            + (url ?? $"https://github.com/{Product.Repository}/releases/download/v{version}/AstralPartyChipGuide-v{version}.zip")
             + $"\",\"sha256\":\"{sha ?? new string('a', 64)}\",\"size\":{size}}}");
 
     [Fact]
     public void U1_더_새_버전이면_알린다() =>
-        Assert.Equal("0.1.1", ReleaseIndex.Newer(Index("0.1.1"), Running));
+        Assert.Equal("0.1.1", ReleaseIndex.Newer(Index("0.1.1"), Running)?.Version);
 
     [Fact]
     public void U2_같은_버전이면_알리지_않는다() =>
@@ -39,7 +39,7 @@ public class ReleaseIndexTests
     [Fact]
     public void U6_베타_설치본은_같은_번호의_정식판을_알린다()
     {
-        Assert.Equal("0.1.0", ReleaseIndex.Newer(Index("0.1.0"), Running, prerelease: true));
+        Assert.Equal("0.1.0", ReleaseIndex.Newer(Index("0.1.0"), Running, prerelease: true)?.Version);
         Assert.Null(ReleaseIndex.Newer(Index("0.0.9"), Running, prerelease: true));
     }
 

@@ -1,5 +1,3 @@
-using ChipGuide.Plugin.Runtime;
-
 namespace ChipGuide.Plugin.Game;
 
 internal static class PveGate

@@ -1,10 +1,14 @@
+using System;
+using System.Collections.Generic;
 using Il2CppInterop.Runtime;
 using UnityEngine;
 
-namespace ChipGuide.Plugin.Runtime;
+namespace AstralParty.Runtime;
 
-// 칩 선택 창·게임 로직은 핫업데이트 어셈블리에 있어 인터롭 바인딩이 없다.
-// 그래서 IL2CPP 메타데이터를 이름으로 찾아 읽고 호출한다.
+// 게임 로직과 FairyGUI는 핫업데이트 어셈블리에 있어 인터롭 바인딩이 없다.
+// 그래서 IL2CPP 메타데이터를 이름으로 찾아 읽고 호출한다(타입·델리게이트 등록 없음).
+// 출처: BetterAstralParty(MIT, TSM701)의 RuntimeObject를 바탕으로 고쳤다.
+// 배속 모드와 칩 가이드 저장소에서 똑같이 유지하는 파일이다.
 internal sealed unsafe class RuntimeObject
 {
     // 래퍼가 살아 있는 동안 GC가 게임 객체를 회수하지 않도록 핸들을 잡아 둔다.
@@ -72,6 +76,7 @@ internal sealed unsafe class RuntimeObject
     internal T Get<T>(string property) where T : unmanaged
     {
         var boxed = Invoke(Klass, Self(), "get_" + property, Array.Empty<object?>());
+        GC.KeepAlive(this);
         if (boxed == IntPtr.Zero) throw new InvalidOperationException($"게임 속성 값이 없습니다: {TypeName}.{property}");
         return Unbox<T>(boxed);
     }

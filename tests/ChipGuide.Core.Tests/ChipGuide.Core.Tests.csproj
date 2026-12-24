@@ -14,6 +14,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\..\src\Updater\ReleaseIndex.cs" Link="Updater\ReleaseIndex.cs" />
+    <Compile Include="..\..\src\Updater\Product.cs" Link="Updater\Product.cs" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

@@ -7,7 +7,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>AstralPartyChipGuideUpdater</AssemblyName>
-    <RootNamespace>ChipGuide.Updater</RootNamespace>
+    <RootNamespace>AstralParty.Updater</RootNamespace>
     <!-- package.ps1이 플러그인 버전으로 덮어쓴다. 비교 기준은 옆의 플러그인 DLL이다. -->
     <Version>0.3.0</Version>
   </PropertyGroup>

@@ -1,5 +1,3 @@
-using ChipGuide.Plugin.Runtime;
-
 namespace ChipGuide.Plugin.View;
 
 internal static class TitleBand
