@@ -19,6 +19,7 @@ public sealed class Plugin : BasePlugin
     internal static string Folder { get; private set; } = "";
     internal static ConfigEntry<bool> Enabled { get; private set; } = null!;
     internal static ConfigEntry<KeyCode> ToggleKey { get; private set; } = null!;
+    internal static ConfigEntry<bool> Recommendation { get; private set; } = null!;
     internal static ConfigEntry<bool> KeywordWarning { get; private set; } = null!;
     internal static ConfigEntry<bool> KeywordPanel { get; private set; } = null!;
     internal static ConfigEntry<bool> ShowRoleWeights { get; private set; } = null!;
@@ -34,6 +35,7 @@ public sealed class Plugin : BasePlugin
         Folder = Path.GetDirectoryName(typeof(Plugin).Assembly.Location)!;
         Enabled = Config.Bind("일반", "활성화", true, "칩 선택 창에 판정 배지를 표시합니다.");
         ToggleKey = Config.Bind("일반", "표시 전환 키", KeyCode.F10, "칩 선택 창의 모드 표시(배지·역할군 태그·키워드 패널·코어 칩 줄·빌드 설명·판정 이유)를 한 번에 숨기거나 다시 보여 줍니다.");
+        Recommendation = Config.Bind("일반", "칩 추천", true, "끄면 추천(판정 배지·판정 이유·빌드 설명·빌드 글자·코어 칩 줄)을 모두 숨기고 키워드 패널·키워드 고정 경고·역할군 가중치만 남깁니다. 게임 설정 창 키 설정 화면 아래의 칩 가이드 묶음에서도 바꿀 수 있습니다.");
         KeywordWarning = Config.Bind("일반", "키워드 고정 경고", true, "키워드 칩을 한 종류만 가졌을 때, 다른 키워드 칩을 고르면 나머지 두 키워드가 더 나오지 않는다고 알려 줍니다.");
         KeywordPanel = Config.Bind("일반", "키워드 패널", true, "칩 선택 창 제목 띠 위에 키워드 4종의 보유·막힘 상태를 한 줄로 보여 줍니다.");
         ShowRoleWeights = Config.Bind("일반", "역할군 가중치", true, "칩 아이콘 왼쪽 위에 칩의 역할군과 추가 가중치를, 키워드 패널에 내 캐릭터의 현재 역할군 가중치를 보여 줍니다.");

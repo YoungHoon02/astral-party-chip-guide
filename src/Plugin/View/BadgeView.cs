@@ -72,7 +72,7 @@ internal static class BadgeView
         var card = _cards.FirstOrDefault(c => Selected(c.Item));
         CoreStrip.Update(root, card?.Name);
         KeywordPanel.Preview(card?.Keyword ?? Keyword.None, card?.WouldLock ?? NoKeywords, card?.Role.Added ?? RoleWeights.Zero);
-        if (card == null || !Plugin.ReasonTooltip.Value)
+        if (card == null || !Plugin.ReasonTooltip.Value || (!Plugin.Recommendation.Value && card.Warning == null))
         {
             HideTooltip();
             return;
@@ -317,7 +317,7 @@ internal static class BadgeView
             lines.AddRange(advice.Notes.Select(note => $"참고: {Symbol(note.Verdict)} {note.Why}"));
         }
         if (card.Warning != null) lines.Add($"{WarningMark} {card.Warning}");
-        if (card.Advice != null) return lines;
+        if (card.Advice != null || !Plugin.Recommendation.Value) return lines;
 
         // 판정 규칙이 없는 칩도 선택하면 무언가 떠야 고장으로 보이지 않는다. 고를지 판단할 재료로 역할군과 키워드 영향을 보여 준다.
         lines.Insert(0, "판정 규칙 없음");

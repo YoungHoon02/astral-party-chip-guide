@@ -1,3 +1,4 @@
+using BepInEx.Configuration;
 using ChipGuide.Plugin.Runtime;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 
@@ -14,8 +15,8 @@ internal static class SettingsSection
     private static readonly BuildLayout[] Layouts = { BuildLayout.가로, BuildLayout.세로 };
     private static readonly string[] Switch = { "켜기", "끄기" };
 
-    private static RuntimeObject? _view, _section, _layoutCombo, _reasonCombo;
-    private static int _shownLayout, _shownReason;
+    private static RuntimeObject? _view, _section, _recommendCombo, _layoutCombo, _reasonCombo;
+    private static int _shownRecommend, _shownLayout, _shownReason;
     private static float _nextScan;
 
     internal static void Tick()
@@ -41,6 +42,7 @@ internal static class SettingsSection
         GameUi.Dispose(_section);
         _section = null;
         _view = null;
+        _recommendCombo = null;
         _layoutCombo = null;
         _reasonCombo = null;
     }
@@ -69,13 +71,15 @@ internal static class SettingsSection
         section.Field("lable_title")?.Set("title", "칩 가이드");
         section.Field("binding_List")?.Set("visible", false);
 
+        _shownRecommend = SwitchIndex(Plugin.Recommendation);
+        _recommendCombo = AddCombo(AddRow(section, "칩 추천 표시", 0), Switch, _shownRecommend);
         _shownLayout = LayoutIndex();
-        _layoutCombo = AddCombo(AddRow(section, "빌드 바리에이션 표시", 0), Layouts.Select(layout => layout.ToString()), _shownLayout);
-        _shownReason = ReasonIndex();
-        _reasonCombo = AddCombo(AddRow(section, "판정 이유 표시", 1), Switch, _shownReason);
+        _layoutCombo = AddCombo(AddRow(section, "빌드 바리에이션 표시", 1), Layouts.Select(layout => layout.ToString()), _shownLayout);
+        _shownReason = SwitchIndex(Plugin.ReasonTooltip);
+        _reasonCombo = AddCombo(AddRow(section, "판정 이유 표시", 2), Switch, _shownReason);
 
         // 배경은 묶음 높이에 연동돼 있어, 묶음 높이를 먼저 바꿔야 배경 높이가 그대로 남는다.
-        var contentBottom = RowY(1) + ItemHeight;
+        var contentBottom = RowY(2) + ItemHeight;
         var bgHeight = contentBottom + BgBottomPad - BgTop;
         section.Set("height", contentBottom + SectionBottomPad);
         section.Field("bg")?.Set("height", bgHeight);
@@ -144,8 +148,9 @@ internal static class SettingsSection
     // IL2CPP 이벤트 구독이 불안정해 선택 값을 매 프레임 비교한다.
     private static void Sync()
     {
+        _shownRecommend = SyncCombo(_recommendCombo!, _shownRecommend, SwitchIndex(Plugin.Recommendation), Switch.Length, i => Plugin.Recommendation.Value = i == 0);
         _shownLayout = SyncCombo(_layoutCombo!, _shownLayout, LayoutIndex(), Layouts.Length, i => Plugin.BuildLayout.Value = Layouts[i]);
-        _shownReason = SyncCombo(_reasonCombo!, _shownReason, ReasonIndex(), Switch.Length, i => Plugin.ReasonTooltip.Value = i == 0);
+        _shownReason = SyncCombo(_reasonCombo!, _shownReason, SwitchIndex(Plugin.ReasonTooltip), Switch.Length, i => Plugin.ReasonTooltip.Value = i == 0);
     }
 
     private static int SyncCombo(RuntimeObject combo, int shown, int current, int count, Action<int> select)
@@ -163,7 +168,7 @@ internal static class SettingsSection
 
     private static int LayoutIndex() => Math.Max(0, Array.IndexOf(Layouts, Plugin.BuildLayout.Value));
 
-    private static int ReasonIndex() => Plugin.ReasonTooltip.Value ? 0 : 1;
+    private static int SwitchIndex(ConfigEntry<bool> entry) => entry.Value ? 0 : 1;
 
     private static void PlayCutIn(RuntimeObject? part)
     {

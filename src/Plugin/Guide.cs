@@ -135,15 +135,16 @@ internal static class Guide
         var advice = ChipAdvisor.Advise(_rules.Current, situation, options);
         var ownedKeywords = situation.OwnedRelics.Select(id => GameTables.ChipInfo(id).Keyword).ToList();
         var owned = KeywordLock.Owned(ownedKeywords);
+        var recommend = Plugin.Recommendation.Value;
         var warn = Plugin.KeywordWarning.Value;
-        var core = warn && owned.Count == KeywordLock.Limit - 1
+        var core = recommend && warn && owned.Count == KeywordLock.Limit - 1
             ? ChipAdvisor.CoreChips(_rules.Current, situation).Select(id => (GameTables.ChipName(id), GameTables.ChipInfo(id).Keyword)).ToList()
             : null;
         var warnings = infos.Select(info => warn ? KeywordLock.Warning(owned, info.Keyword, core) : null).ToList();
         var panel = Plugin.KeywordPanel.Value
             ? KeywordLock.Keywords.Select(k => new KeywordRow(k, KeywordLock.State(owned, k), ownedKeywords.Count(o => o == k), GameTables.KeywordChips(k, situation.MapId))).ToList()
             : null;
-        var coreChips = Plugin.CoreStrip.Value ? CoreChips(situation) : null;
+        var coreChips = recommend && Plugin.CoreStrip.Value ? CoreChips(situation) : null;
         var builds = ChipAdvisor.Builds(_rules.Current, situation);
         var roles = screen.Cards.Select(card => GameTables.ChipRoleOf(card.RelicId)).ToList();
         var showRoles = Plugin.ShowRoleWeights.Value;
@@ -151,9 +152,9 @@ internal static class Guide
             ? situation.OwnedRelics.Aggregate(baseWeights, (sum, id) => sum.Add(GameTables.ChipRoleOf(id).Added))
             : null;
         BadgeView.Show(screen.Container,
-            screen.Cards.Select((card, i) => new CardView(card.Item, GameTables.ChipName(card.RelicId), advice[i], warnings[i], warn ? KeywordLock.WouldLock(owned, infos[i].Keyword) : NoKeywords, roles[i],
-                infos[i].Keyword, KeywordLock.State(owned, infos[i].Keyword), BuildCaption(advice[i], builds))).ToList(),
-            panel, coreChips, Plugin.BuildPanel.Value ? builds : null, weights, showRoles);
+            screen.Cards.Select((card, i) => new CardView(card.Item, GameTables.ChipName(card.RelicId), recommend ? advice[i] : null, warnings[i], warn ? KeywordLock.WouldLock(owned, infos[i].Keyword) : NoKeywords, roles[i],
+                infos[i].Keyword, KeywordLock.State(owned, infos[i].Keyword), recommend ? BuildCaption(advice[i], builds) : null)).ToList(),
+            panel, coreChips, recommend && Plugin.BuildPanel.Value ? builds : null, weights, showRoles);
         _signature = signature;
 
         if (Plugin.Diagnostics.Value)
